@@ -1,4 +1,4 @@
-import pickle5 as pickle
+import pickle
 
 def loadData():
     with open('leaderboardData.bin', 'rb') as f:
