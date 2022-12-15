@@ -524,11 +524,11 @@ async def start(context):
 		Instances -= 1
 		print("Current Instances =", Instances)
 		return
-	# except Exception:
-	# 	Instances -= 1
-	# 	print("Current Instances =", Instances)
-	# 	await context.channel.send("Some error occured.")
-	# 	return
+	except Exception:
+		Instances -= 1
+		print("Current Instances =", Instances)
+		await context.channel.send("Some error occured.")
+		return
 	Instances -= 1
 	print("Current Instances =", Instances)
 
