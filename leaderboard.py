@@ -59,6 +59,8 @@ class Leaderboard:
                 ret[index].append(lArray[i])
                 i += 1
             else:
+                cBuffer = lArray[i][1]
+                wBuffer = lArray[i][2]
                 ret.append([lArray[i]])
                 i += 1
                 index += 1

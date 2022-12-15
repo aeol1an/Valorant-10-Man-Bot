@@ -15,6 +15,7 @@ import discord
 from dotenv import load_dotenv
 from discord.ext import commands
 from discord_slash import SlashCommand
+from discord_slash.utils.manage_commands import create_option
 from leaderboard import Leaderboard, loadData
 
 load_dotenv()
@@ -47,7 +48,7 @@ async def FindRole(member):
 			return 7
 	return 8
 
-async def deletevc(ctx):
+async def builtin_deletevc(ctx):
 	guild = ctx.guild
 	
 	Name = "Match Created by: " + ctx.author.name
@@ -327,7 +328,7 @@ async def ManageRoom(Attackers, Defenders, WaitingRoomMembers, msg, ctx, captain
 		except Exception:
 			continue
 		
-	await deletevc(ctx)
+	await builtin_deletevc(ctx)
 	
 	return 0
 
@@ -377,8 +378,15 @@ async def on_guild_remove(guild):
 	global WaitingRoomQueue
 	del WaitingRoomQueue[str(guild.id)]
 	print("Valorant 10 mans left \"" + guild.name + "\" server")
+
+@client.event
+async def on_slash_command_error(context, error):
+	if isinstance(error, commands.errors.MissingPermissions):
+		await context.send("You are missing permission(s) to run this command.")
+	else:
+		raise error
 	
-@slash.slash(description="Starts 10 man game.")
+@slash.slash(name="start", description="Starts 10 man game.")
 #@client.command()
 async def start(context):
 	await context.send("Starting 10 man queue.")
@@ -442,7 +450,6 @@ async def start(context):
 				Instances -= 1
 				print("Current Instances =", Instances)
 				return
-				
 			if (reaction[0].emoji == "🇨"):
 				msgCap = await context.channel.send("Select 2 Captains by reacting to the 🇨 below.")
 				await msgCap.add_reaction("🇨")
@@ -497,7 +504,6 @@ async def start(context):
 					returnVal = await MakeSelection(Attackers, Defenders, WaitingRoomMembers, Rand2, State, msgPicks, context)
 					if returnVal == 1:
 						return
-						
 			await ManageRoom(Attackers, Defenders, WaitingRoomMembers, msgPicks, context, True)			
 			
 		elif (reaction[0].emoji == "🇷"):
@@ -518,11 +524,11 @@ async def start(context):
 		Instances -= 1
 		print("Current Instances =", Instances)
 		return
-	except Exception:
-		Instances -= 1
-		print("Current Instances =", Instances)
-		await context.channel.send("Some error occured.")
-		return
+	# except Exception:
+	# 	Instances -= 1
+	# 	print("Current Instances =", Instances)
+	# 	await context.channel.send("Some error occured.")
+	# 	return
 	Instances -= 1
 	print("Current Instances =", Instances)
 
@@ -567,15 +573,23 @@ async def leaderboard(context):
 	await context.channel.send(displayStr)
 
 
-@client.command()
-async def deleteVC(context, arg):
+@slash.slash(description="DEBUG USE", options=[
+	create_option(
+		name="match_creator",
+		description="The person who created the match.",
+		option_type=6,
+		required=True
+	)
+])
+@commands.has_permissions(administrator=True)
+async def deletevc(context, match_creator):
 	guild = context.guild
-	
-	Name = "Match Created by: " + arg
+
+	Name = "Match Created by: " + match_creator.name
 	Category = discord.utils.get(guild.categories, name=Name)
 	
 	if Category == None:
-		await context.channel.send("That channel was not found.")
+		await context.send("That channel was not found.")
 		return
 	
 	for i in range(1, -1, -1):
@@ -584,7 +598,7 @@ async def deleteVC(context, arg):
 	await Category.delete()
 	
 	return
-	
+
 @slash.slash(description="Generates a random map from the Valorant map pool.")
 async def map(context):
 	randMap = random.choice(Maps)
