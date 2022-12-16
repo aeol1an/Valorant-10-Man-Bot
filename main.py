@@ -606,6 +606,10 @@ async def map(context):
 	await context.send("The randomly generated map is: " + randMap)
 	return
 
+@slash.slash(description="Use this this command as a \"react if interested\".")
+async def interest(context):
+	msg = await context.send("React to the check mark below if interested in a 10 man! When 10 reacts are reached, all people who reacted will be pinged.")
+
 @client.command()
 async def side(context):
 	randSide = random.choice(["Attackers", "Defenders"])
