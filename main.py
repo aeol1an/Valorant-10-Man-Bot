@@ -612,7 +612,7 @@ async def interest(context):
 	msg = await context.channel.send("React Below!")
 	await msg.add_reaction("✋")
 	await msg.add_reaction("❌")
-	reaction = await GetReaction(msg, 3, 600, context)
+	reaction = await GetReaction(msg, 11, 600, context)
 	if reaction == 1:
 		await msg.clear_reactions()
 		return
