@@ -73,7 +73,7 @@ async def GetReaction(msg, arg, TIMEOUT, ctx):
 			reaction = await client.wait_for("reaction_add", timeout=TIMEOUT)
 		
 		if type(arg) == type(1):		
-			if (reaction[0].message != msg):
+			if (reaction[0].message.id != msg.id):
 				continue
 			elif (reaction[0].emoji == "❌") and (reaction[1].name != client.user.name):
 				await ctx.channel.send("Exited.")
@@ -81,7 +81,7 @@ async def GetReaction(msg, arg, TIMEOUT, ctx):
 			elif (reaction[0].count >= arg):
 				break
 		else:
-			if (reaction[0].message != msg):
+			if (reaction[0].message.id != msg.id):
 				continue
 			elif (reaction[0].emoji == "❌") and (reaction[1].name == client.user.name):
 				await ctx.channel.send("Exited.")
@@ -122,7 +122,7 @@ async def MakeSelection(Attackers, Defenders, WaitingRoomMembers, a, b, msg, ctx
 			print("Current Instances =", Instances)
 			return 1
 		Member = WaitingRoomMembers[numDict[reaction[0].emoji]]
-		await msg.clear_reaction(emoji=numArray[len(WaitingRoomMembers) - 1], )
+		await msg.clear_reaction(emoji=numArray[len(WaitingRoomMembers) - 1]) #if captains break its here
 		Attackers.append(Member)
 		WaitingRoomMembers.remove(Member)
 
@@ -144,7 +144,7 @@ async def MakeSelection(Attackers, Defenders, WaitingRoomMembers, a, b, msg, ctx
 			print("Current Instances =", Instances)
 			return 1
 		Member = WaitingRoomMembers[numDict[reaction[0].emoji]]
-		await msg.clear_reaction(emoji=numArray[len(WaitingRoomMembers) - 1], )
+		await msg.clear_reaction(emoji=numArray[len(WaitingRoomMembers) - 1]) #if captains break its here
 		Defenders.append(Member)
 		WaitingRoomMembers.remove(Member)
 
@@ -451,6 +451,7 @@ async def start(context):
 				print("Current Instances =", Instances)
 				return
 			if (reaction[0].emoji == "🇨"):
+				#If not choosing captains
 				msgCap = await context.channel.send("Select 2 Captains by reacting to the 🇨 below.")
 				await msgCap.add_reaction("🇨")
 				await msgCap.add_reaction("❌")
@@ -466,8 +467,8 @@ async def start(context):
 					DelMember = discord.utils.get(WaitingRoomMembers, name=captain.name)
 					WaitingRoomMembers.remove(DelMember)
 				await msgCap.delete()
-				
 			if (reaction[0].emoji == "🇷"):
+				#If Random Captains
 				captains = []
 				captain = random.choice(WaitingRoomMembers)
 				captains.append(captain)
@@ -475,7 +476,6 @@ async def start(context):
 				captain = random.choice(WaitingRoomMembers)
 				captains.append(captain)
 				WaitingRoomMembers.remove(captain)
-				
 			Rand1 = random.choice(range(2))
 			Rand2 = random.choice(range(2))
 			Attackers = []
@@ -609,6 +609,21 @@ async def map(context):
 @slash.slash(description="Use this this command as a \"react if interested\".")
 async def interest(context):
 	msg = await context.send("React to the check mark below if interested in a 10 man! When 10 reacts are reached, all people who reacted will be pinged.")
+	await msg.add_reaction("✋")
+	await msg.add_reaction("❌")
+	reaction = await GetReaction(msg, 3, 600, context)
+	if reaction == 1:
+		msg.clear_reactions()
+		return
+	users = await reaction[0].users().flatten()
+	users.remove(discord.utils.get(users, id=client.user.id))
+	newMsgStr = ""
+	for user in users:
+		newMsgStr += "<@"+str(user.id)+"> "
+	await msg.edit(content="10 People have reacted!")
+	await msg.clear_reactions()
+	await context.channel.send(newMsgStr)
+	return
 
 @client.command()
 async def side(context):
