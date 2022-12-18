@@ -611,7 +611,7 @@ async def interest(context):
 	msg = await context.send("React to the check mark below if interested in a 10 man! When 10 reacts are reached, all people who reacted will be pinged.")
 	await msg.add_reaction("✋")
 	await msg.add_reaction("❌")
-	reaction = await GetReaction(msg, 3, 600, context)
+	reaction = await GetReaction(msg, 11, 600, context)
 	if reaction == 1:
 		msg.clear_reactions()
 		return
