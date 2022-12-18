@@ -608,10 +608,11 @@ async def map(context):
 
 @slash.slash(description="Use this this command as a \"react if interested\".")
 async def interest(context):
-	msg = await context.send("React to the check mark below if interested in a 10 man! When 10 reacts are reached, all people who reacted will be pinged.")
+	await context.send("When 10 reacts are reached, all people who reacted will be pinged.")
+	msg = await context.channel.send("React Below!")
 	await msg.add_reaction("✋")
 	await msg.add_reaction("❌")
-	reaction = await GetReaction(msg, 11, 600, context)
+	reaction = await GetReaction(msg, 3, 600, context)
 	if reaction == 1:
 		await msg.clear_reactions()
 		return
