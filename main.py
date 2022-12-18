@@ -613,7 +613,7 @@ async def interest(context):
 	await msg.add_reaction("❌")
 	reaction = await GetReaction(msg, 11, 600, context)
 	if reaction == 1:
-		msg.clear_reactions()
+		await msg.clear_reactions()
 		return
 	users = await reaction[0].users().flatten()
 	users.remove(discord.utils.get(users, id=client.user.id))
