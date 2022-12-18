@@ -612,7 +612,17 @@ async def interest(context):
 	msg = await context.channel.send("React Below!")
 	await msg.add_reaction("✋")
 	await msg.add_reaction("❌")
-	reaction = await GetReaction(msg, 11, 600, context)
+	try:
+		reaction = await GetReaction(msg, 11, 600, context)
+	except asyncio.TimeoutError:
+		await msg.edit(content="Timeout.")
+		await msg.clear_reactions()
+		return
+	except Exception as e:
+		print("Exception", repr(e))
+		await msg.edit("Some error occured.")
+		await msg.clear_reactions()
+		return
 	if reaction == 1:
 		await msg.clear_reactions()
 		return
