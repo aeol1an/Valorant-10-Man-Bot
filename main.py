@@ -7,7 +7,7 @@ numArray = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7
 
 numDict = {"1️⃣": 0, "2️⃣": 1, "3️⃣": 2, "4️⃣": 3, "5️⃣": 4, "6️⃣": 5, "7️⃣": 6, "8️⃣": 7}
 
-Maps = ["Bind", "Haven", "Ascent", "Icebox"]
+Maps = ["Bind", "Haven", "Ascent", "Icebox", "Pearl", "Split", "Fracture"]
 
 Ranks = ["Iron", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Immortal", "Radiant", "Unranked"]
 
