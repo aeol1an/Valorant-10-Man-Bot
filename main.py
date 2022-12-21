@@ -613,7 +613,7 @@ async def interest(context):
 	await msg.add_reaction("✋")
 	await msg.add_reaction("❌")
 	try:
-		reaction = await GetReaction(msg, 11, 600, context)
+		reaction = await GetReaction(msg, 11, 7200, context)
 	except asyncio.TimeoutError:
 		await msg.edit(content="Timeout.")
 		await msg.clear_reactions()
