@@ -68,25 +68,41 @@ async def builtin_deletevc(ctx):
 async def GetReaction(msg, arg, TIMEOUT, ctx):
 	while 1: #get reaction
 		if (TIMEOUT == 0):
-			reaction = await client.wait_for("reaction_add")
+			reaction, reactor = await client.wait_for("reaction_add")
 		else:
-			reaction = await client.wait_for("reaction_add", timeout=TIMEOUT)
+			reaction, reactor = await client.wait_for("reaction_add", timeout=TIMEOUT)
 		
 		if type(arg) == type(1):		
-			if (reaction[0].message.id != msg.id):
+			if (reaction.message.id != msg.id):
 				continue
-			elif (reaction[0].emoji == "❌") and (reaction[1].name != client.user.name):
-				await ctx.channel.send("Exited.")
+			elif (
+					(reaction.emoji == "❌") and 
+					(reactor != client.user) and 
+					(
+						(reactor.guild_permissions.administrator) or 
+						(reactor.id == int(os.getenv('DEV_ID'))) or
+						(reactor == ctx.author)
+					)
+				):
+				await ctx.channel.send(f"Exited by <@{reactor.id}>.", allowed_mentions=discord.AllowedMentions.none())
 				return 1
-			elif (reaction[0].count >= arg):
+			elif (reaction.count >= arg):
 				break
 		else:
-			if (reaction[0].message.id != msg.id):
+			if (reaction.message.id != msg.id):
 				continue
-			elif (reaction[0].emoji == "❌") and (reaction[1].name == client.user.name):
-				await ctx.channel.send("Exited.")
+			elif (
+					(reaction.emoji == "❌") and 
+					(reactor != client.user) and 
+					(
+						(reactor.guild_permissions.administrator) or 
+						(reactor.id == int(os.getenv('DEV_ID'))) or
+						(reactor == ctx.author)
+					)
+				):
+				await ctx.channel.send(f"Exited by <@{reactor.id}>.", allowed_mentions=discord.AllowedMentions.none())
 				return 1
-			elif (reaction[1] == arg):
+			elif (reactor == arg):
 				break
 	return reaction
 
@@ -645,5 +661,14 @@ async def side(context):
 @client.command()
 async def excuses(context):
 	await context.channel.send(context.author.name + " wants you to stop making excuses!")
+ 
+@client.command()
+async def checkadmin(context):
+	if context.author.guild_permissions.administrator:
+		await context.channel.send("admin")
+	else:
+		await context.channel.send("notadmin")
+	await context.channel.send(context.author.id)
+	print(type(context.author.id))
 
 client.run(TOKEN)
